@@ -1,0 +1,10 @@
+{
+  "background": "#12100E",
+  "brief": "A one-screen landing page for an invented Egyptian cafe called «بُنّ البحر» in El Gouna. All text in warm, simple Egyptian Arabic, right to left. Look: dark and elegant. Colours: page #12100E, panels #1E1A16, text #F7EFE4, muted text #B9A996, accent #E8A04C, second accent #3FA7A0. Font: inherit. Corner radius 28px on the box. Text is read from a phone filming the screen, so make it big: body 20px or more. No invented reviews, awards or customer numbers. If you draw, use simple inline SVG shapes only.",
+  "sections": [
+    {"id": "hero", "name": "Agent 1", "part": "الواجهة", "color": "#8C9BFF", "x": 520, "y": 24, "w": 926, "h": 500, "task": "the hero: cafe name as a small brand line, a very big two-line headline, one short sentence, two buttons, and on the left a simple steaming coffee cup in SVG."},
+    {"id": "menu", "name": "Agent 2", "part": "المنيو", "color": "#7BE0C3", "x": 24, "y": 24, "w": 476, "h": 871, "task": "the menu: a title and six drinks, each with name, a few words of description and a price in EGP (sample prices)."},
+    {"id": "story", "name": "Agent 3", "part": "المواعيد", "color": "#FFB38A", "x": 994, "y": 544, "w": 452, "h": 351, "task": "opening hours: a title, three rows of days and hours, and one line that says the place is by the sea."},
+    {"id": "book", "name": "Agent 4", "part": "الحجز", "color": "#F59BC1", "x": 520, "y": 544, "w": 454, "h": 351, "task": "book a table: a title, one row of three selectable people-count chips, one row of three time chips, and a big booking button."}
+  ]
+}

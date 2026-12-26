@@ -1,0 +1,52 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>AI Agents بيبنوا صفحة</title>
+<style>
+*{margin:0}html,body{height:100%;background:#0B0A09;overflow:hidden;font-family:"SF Arabic","Geeza Pro",system-ui,sans-serif;cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1470px;height:919px;color:#F7EFE4;transform-origin:0 0;overflow:hidden}
+.box{position:absolute;border-radius:28px;overflow:hidden}
+.rim{position:absolute;border-radius:28px;border:2px dashed;box-sizing:border-box;opacity:.75;transition:opacity .4s}.rim.off{opacity:0}
+.code{position:absolute;inset:24px;font:500 19px/1.5 ui-monospace,Menlo,monospace;direction:ltr;text-align:left;white-space:pre;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.cur{position:absolute;left:0;top:0;direction:ltr;z-index:5;transition:opacity .4s}.cur svg{display:block;filter:drop-shadow(0 2px 4px #000a)}
+.tag{position:absolute;left:24px;top:28px;border-radius:12px;padding:5px 14px 7px;color:#0E0F1A;font-weight:700;font-size:20px;white-space:nowrap;direction:rtl}
+#bar{position:absolute;left:50%;bottom:1px;transform:translateX(-50%);background:#0E0F1Aee;border-radius:99px;padding:1px 20px 3px;font-size:15px;z-index:6;white-space:nowrap;color:#fff}
+</style><div id="stage"></div>
+<script>
+const CFG = /*AGENTS*/null, EVENTS = /*EVENTS*/null, stage = document.getElementById('stage');
+const el = (c, p = stage) => { const e = document.createElement('div'); e.className = c; p.append(e); return e; };
+const fit = () => { const k = Math.min(innerWidth / 1470, innerHeight / 919); stage.style.transform = `scale(${k}) translate(-50%,-50%)`; }; addEventListener('resize', fit); fit();
+let A = [], bar, clock = 0, pos = 0, playing = false, rate = 1, slow = false;
+function reset() {
+  stage.innerHTML = ''; stage.style.background = CFG.background; clock = pos = 0;
+  A = CFG.sections.map((c) => { const at = (e) => Object.assign(e.style, { left: c.x + 'px', top: c.y + 'px', width: c.w + 'px', height: c.h + 'px' });
+    const box = el('box'), rim = el('rim'), cur = el('cur'); at(box); at(rim); rim.style.borderColor = c.color; const code = el('code', rim); code.style.color = c.color;
+    cur.innerHTML = `<svg width="34" height="34" viewBox="0 0 24 24"><path d="M3 2l6 19 3.600-8.200L21 9.200z" fill="${c.color}" stroke="#fff" stroke-width="1.800" stroke-linejoin="round"/></svg>`;
+    const tag = el('tag', cur); tag.style.background = c.color; const x = c.x + c.w / 2 - 110, y = c.y + c.h / 2; return { c, box, rim, code, cur, tag, text: '', state: 'wait', x, y, tx: x, ty: y }; });
+  bar = el('bar'); bar.id = 'bar'; label();
+}
+/** cut a half-written tag off the end, so only whole code is shown */
+const whole = (h) => { const i = h.lastIndexOf('<'); return i > h.lastIndexOf('>') ? h.slice(0, i) : h; };
+function apply(e) { const a = A[e.a]; if (e.k === 'write') { a.text = ''; a.state = 'code'; } if (e.k === 'code') { a.text += e.s; a.dirty = true; } if (e.k === 'done') a.state = e.code === 0 && e.same ? 'done' : 'failed'; }
+function paint() {
+  for (const a of A) {
+    const styled = a.text.includes('</style>');
+    if (a.dirty) { a.dirty = false; a.code.textContent = styled ? '' : a.text.split('\n').slice(-30).join('\n'); if (styled) { a.box.innerHTML = whole(a.text); aim(a); } }
+    a.rim.classList.toggle('off', a.state === 'done'); if (a.state === 'done') { a.tx = a.c.x + 14; a.ty = a.c.y + 12; } a.tag.textContent = `${a.c.name} · ${a.state === 'done' ? 'خلّص' : a.state === 'wait' ? 'بيفكّر' : styled ? 'بيبني ' + a.c.part : 'بيكتب الـ CSS'}`;
+  }
+}
+const local = (r) => { const s = stage.getBoundingClientRect(), k = s.width / 1470; return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k }; };
+/** the cursor goes to the last thing the agent wrote */
+function aim(a) { let n = a.box; while (n.lastElementChild && n.lastElementChild.tagName !== 'STYLE') n = n.lastElementChild; if (n === a.box) return; const r = local(n.getBoundingClientRect()), c = a.c;
+  a.tx = Math.max(c.x + 10, Math.min(c.x + c.w - 262, r.x + 6)); a.ty = Math.max(c.y + 10, Math.min(c.y + c.h - 75, r.y + r.h - 6)); }
+function label() { const n = A.filter((a) => a.state === 'done').length, s = Math.floor(clock / 1000); bar.textContent = `خلص ${n} من ${A.length} · الوقت الحقيقي ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${rate > 1 ? ` · متسرّع ×${rate}` : ''}`; }
+const END = EVENTS ? EVENTS.at(-1).t : 0;
+function advance(sec) {
+  if (EVENTS) { clock = Math.min(END, clock + sec * 1000 * rate * (slow ? 0.5 : 1)); while (pos < EVENTS.length && EVENTS[pos].t <= clock) apply(EVENTS[pos++]); }
+  paint(); const k = 1 - Math.exp(-sec * 9); for (const a of A) { a.x += (a.tx - a.x) * k; a.y += (a.ty - a.y) * k; a.cur.style.transform = `translate(${a.x}px,${a.y}px)`; } label();
+}
+if (EVENTS) rate = Math.max(1, Math.round(END / 1000 / 20)); // about 20 seconds on screen
+reset(); let manual = false;
+window.show = { manual() { manual = true; }, reset, advance, rate(r) { rate = r; }, state: () => ({ clock, END, rate, states: A.map((a) => a.state), overflow: A.map((a) => { const s = a.box.querySelector('section'); return s ? [s.scrollWidth - s.clientWidth, s.scrollHeight - s.clientHeight] : null; }) }) };
+let last = performance.now(); const loop = (n) => { const d = Math.min(0.1, (n - last) / 1000); last = n; if (!manual && (playing || !EVENTS)) advance(d); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+if (!EVENTS) { const t = Date.now(); new EventSource('/events').onmessage = (m) => { const e = JSON.parse(m.data); clock = e.t; apply(e); }; }
+addEventListener('keydown', (e) => { if (e.repeat) return; if (e.code === 'Space' && EVENTS) { e.preventDefault(); if (playing) { playing = false; reset(); advance(0); } else playing = true; } if (e.code === 'KeyF') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); if (e.code === 'KeyS') slow = !slow; if (e.code === 'KeyH') bar.hidden = !bar.hidden; });
+advance(0);
+</script></html>
